@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIA 要件定義書</title>
+<meta name="description" content="声だけで自分専用のAI開発チームを動かす。UNIA の要件定義書 v2.0">
+<style>
+  :root {
+    --bg: #fbfaff;
+    --surface: #ffffff;
+    --border: #e6e2f0;
+    --text: #1c1a24;
+    --muted: #6b6580;
+    --accent: #6c4de0;
+    --accent-soft: #f0ecfe;
+    --warn: #c2621a;
+    --warn-soft: #fdf1e6;
+    --code-bg: #f4f2fa;
+    --shadow: 0 1px 2px rgba(28,26,36,.05), 0 8px 24px rgba(28,26,36,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131118;
+      --surface: #1b1922;
+      --border: #2e2a3a;
+      --text: #eceaf2;
+      --muted: #9d97ae;
+      --accent: #a892ff;
+      --accent-soft: #251f3a;
+      --warn: #e5a065;
+      --warn-soft: #2c2117;
+      --code-bg: #221f2c;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI",
+                 "Noto Sans JP", "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.9;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ---- レイアウト ---- */
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .layout { display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 56px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; gap: 0; } }
+
+  /* ---- ヘッダー ---- */
+  header.hero {
+    background: linear-gradient(160deg, var(--accent) 0%, #4a2fb5 100%);
+    color: #fff;
+    padding: 64px 0 56px;
+  }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .12em;
+    background: rgba(255,255,255,.18); padding: 5px 12px; border-radius: 999px;
+    margin-bottom: 20px; font-weight: 600;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: clamp(30px, 5vw, 44px); letter-spacing: .02em; line-height: 1.3; }
+  .hero .reading { font-size: 15px; opacity: .82; margin: 0 0 20px; }
+  .hero .tagline { font-size: clamp(17px, 2.4vw, 21px); margin: 0 0 28px; font-weight: 500; }
+  .hero dl { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 0; font-size: 14px; }
+  .hero dl div { display: flex; gap: 8px; }
+  .hero dt { opacity: .7; margin: 0; }
+  .hero dd { margin: 0; font-weight: 600; }
+
+  /* ---- 目次 ---- */
+  nav.toc { position: sticky; top: 28px; padding: 32px 0; font-size: 14px; }
+  @media (max-width: 900px) {
+    nav.toc { position: static; padding: 24px 0 0; border-bottom: 1px solid var(--border); }
+  }
+  nav.toc p { margin: 0 0 12px; font-size: 11px; letter-spacing: .14em; color: var(--muted); font-weight: 700; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc li { margin-bottom: 2px; }
+  nav.toc a {
+    display: block; padding: 5px 12px; border-radius: 7px;
+    color: var(--muted); text-decoration: none; line-height: 1.5;
+    border-left: 2px solid transparent;
+  }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---- 本文 ---- */
+  main { padding: 40px 0 96px; min-width: 0; }
+  section { scroll-margin-top: 24px; margin-bottom: 60px; }
+  h2 {
+    font-size: 24px; margin: 0 0 22px; padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent-soft); letter-spacing: .01em;
+  }
+  h2 .num {
+    color: var(--accent); font-size: 14px; font-weight: 700;
+    display: block; margin-bottom: 4px; letter-spacing: .1em;
+  }
+  h3 { font-size: 17px; margin: 34px 0 12px; letter-spacing: .01em; }
+  h4 { font-size: 15px; margin: 24px 0 10px; color: var(--muted); }
+  p { margin: 0 0 16px; }
+  strong { font-weight: 700; }
+  a { color: var(--accent); }
+  ul, ol { margin: 0 0 16px; padding-left: 1.4em; }
+  li { margin-bottom: 6px; }
+  code {
+    background: var(--code-bg); padding: 2px 6px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .88em;
+  }
+
+  /* ---- 表 ---- */
+  .table-scroll { overflow-x: auto; margin: 0 0 20px; -webkit-overflow-scrolling: touch; }
+  table {
+    border-collapse: collapse; width: 100%; font-size: 14.5px;
+    background: var(--surface); border-radius: 10px; overflow: hidden;
+    box-shadow: var(--shadow); min-width: 380px;
+  }
+  th, td { padding: 11px 15px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* ---- 引用・注記 ---- */
+  blockquote {
+    margin: 0 0 20px; padding: 18px 22px; background: var(--accent-soft);
+    border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0;
+  }
+  blockquote p:last-child { margin-bottom: 0; }
+  .note {
+    margin: 0 0 20px; padding: 16px 20px; background: var(--warn-soft);
+    border-left: 4px solid var(--warn); border-radius: 0 10px 10px 0; font-size: 15px;
+  }
+  .note p:last-child { margin-bottom: 0; }
+
+  /* ---- 図 ---- */
+  pre.flow {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    margin: 0 0 20px; box-shadow: var(--shadow); color: var(--text);
+  }
+
+  /* ---- 状態バッジ ---- */
+  .st { font-size: 12px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; font-weight: 600; }
+  .st.done { background: var(--accent-soft); color: var(--accent); }
+  .st.todo { background: var(--warn-soft); color: var(--warn); }
+
+  /* ---- 価格 ---- */
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 16px; margin-bottom: 20px; }
+  .plan {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .plan.paid { border-color: var(--accent); }
+  .plan h4 { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+  .plan .price { font-size: 26px; font-weight: 700; margin-bottom: 14px; letter-spacing: .01em; }
+  .plan ul { margin: 0; padding-left: 1.2em; font-size: 14.5px; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 28px 0 48px;
+    color: var(--muted); font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">要件定義書 v2.0 ／ 2026-08-22</span>
+    <h1>UNIA</h1>
+    <p class="reading">読み: ユニア（Unity + AI）</p>
+    <p class="tagline">話すだけで、AI 開発チームを動かす。</p>
+    <dl>
+      <div><dt>対象</dt><dd>iPhone ＋ Windows Bridge ＋ Mac</dd></div>
+      <div><dt>状態</dt><dd>Phase 1 完了</dd></div>
+      <div><dt>初期 AI</dt><dd>Claude Code</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="wrap layout">
+
+  <nav class="toc">
+    <p>目次</p>
+    <ol>
+      <li><a href="#s1">1. プロジェクト概要</a></li>
+      <li><a href="#s2">2. 利用者・提供形態</a></li>
+      <li><a href="#s3">3. 最重要成功条件</a></li>
+      <li><a href="#s4">4. 機能要件</a></li>
+      <li><a href="#s5">5. 業務ルール</a></li>
+      <li><a href="#s6">6. 非機能要件</a></li>
+      <li><a href="#s7">7. 制約条件</a></li>
+      <li><a href="#s8">8. 競合と差別化</a></li>
+      <li><a href="#s9">9. 未確定事項</a></li>
+      <li><a href="#s10">10. 将来フェーズ</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <section id="s1">
+      <h2><span class="num">SECTION 1</span>プロジェクト概要</h2>
+
+      <h3>目的</h3>
+      <p><strong>声だけで、自分専用の AI 開発チームを動かす。</strong></p>
+      <p>iPhone から、PC 上で動く Claude Code に音声だけで開発指示を出す。利用者はキーボード・マウス・PC 画面を操作しない。</p>
+      <pre class="flow">話す → AI が理解 → PC 上の Claude Code が開発 → 結果を音声で聞く → また話す</pre>
+
+      <h3>位置づけ</h3>
+      <p>「音声でコードを書くアプリ」ではない。<strong>AI 開発チームを持つアプリ</strong>。</p>
+      <p>普通の AI アプリが「あなた ↔ AI」であるのに対し、UNIA は「あなた ↔ AI チーム」。窓口は <strong>ユナ</strong>ひとりに絞り、AI 同士のやり取りは裏で処理して結果だけを伝える。</p>
+      <div class="note">
+        <p>読みを間違えると音声で一発では伝わらないため、<strong>読み上げでは必ず「ユニア」</strong>と発音する。</p>
+      </div>
+
+      <h3>主要機能</h3>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>機能</th><th>状態</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>ハンズフリー音声対話（発話検知・音声認識・読み上げ・割り込み）</td><td><span class="st done">実装済み</span></td></tr>
+          <tr><td>2</td><td>Claude Code 連携（CLI 常駐・中断・進捗通知）</td><td><span class="st done">実装済み</span></td></tr>
+          <tr><td>3</td><td>危険操作の音声承認（3層）</td><td><span class="st done">実装済み</span></td></tr>
+          <tr><td>4</td><td>プロジェクト横断の記憶（Obsidian 連携）</td><td><span class="st done">実装済み</span></td></tr>
+          <tr><td>5</td><td>相談役モード（書き込みなしの相談）</td><td><span class="st done">実装済み</span></td></tr>
+          <tr><td>6</td><td>排他モード（音声側／キーボード側の調停）</td><td><span class="st done">実装済み</span></td></tr>
+          <tr><td>7</td><td>外出先からの利用・アプリ再配布</td><td><span class="st done">実装済み</span></td></tr>
+          <tr><td>8</td><td>キャラクター表示（ユナ）</td><td><span class="st done">実装済み</span></td></tr>
+          <tr><td>9</td><td>複数プロジェクトの並行開発</td><td><span class="st todo">未実装</span></td></tr>
+          <tr><td>10</td><td>話者分離（ユナ＋レン）／マルチ AI</td><td><span class="st todo">将来</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="s2">
+      <h2><span class="num">SECTION 2</span>利用者・提供形態</h2>
+      <p>現時点の利用者は<strong>オーナー1名</strong>。マルチテナント・アカウント管理は持たない。App Store で配布する。</p>
+
+      <div class="plans">
+        <div class="plan">
+          <h4>無料</h4>
+          <div class="price">¥0</div>
+          <ul>
+            <li>実行できるプロジェクト <strong>1つ</strong></li>
+            <li><strong>同一ネットワークのみ</strong></li>
+          </ul>
+        </div>
+        <div class="plan paid">
+          <h4>有料（月額）</h4>
+          <div class="price">¥980</div>
+          <ul>
+            <li><strong>複数プロジェクトの並行実行</strong></li>
+            <li><strong>社外からも接続可</strong></li>
+          </ul>
+        </div>
+      </div>
+      <p>無料版で「声で開発が回る」体験を成立させ、<strong>複数案件を持つ人だけが課金する</strong>設計にする。</p>
+    </section>
+
+    <section id="s3">
+      <h2><span class="num">SECTION 3</span>最重要成功条件</h2>
+      <blockquote>
+        <p><strong>iPhone を PC の横に置き、画面もキーボードも触らず、音声だけで Claude Code と連続して会話しながら実際の開発を進められること。</strong></p>
+      </blockquote>
+      <p>「音声入力ができる」ことは成功条件ではない。</p>
+      <div class="note">
+        <p><strong>2026-08-21、合格。</strong> 画面・キーボードに触れず、音声だけで「危険操作の判定に穴がないか調べて」→ <strong>実在する欠陥の発見</strong> → 修正 → 回帰テスト追加 → 承認 → push まで到達した。<strong>Phase 1 完了。</strong></p>
+      </div>
+      <p>この条件は製品版でも<strong>最上位の判断基準</strong>として残す。実装・設計で迷ったら「これは画面を見ずに連続対話できることに寄与するか」を先に問う。</p>
+    </section>
+
+    <section id="s4">
+      <h2><span class="num">SECTION 4</span>機能要件</h2>
+
+      <h3>4.1 ハンズフリー音声対話</h3>
+      <p>ボタンを押さずに話しかけるだけで動作する。送信ボタンは設けない。</p>
+      <pre class="flow">待機 → 発話検知 → 録音 → 無音検知 → 音声認識 → 送信
+→ Claude 処理 → 音声応答 → 自動的に待機へ戻る</pre>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>項目</th><th>要件</th></tr></thead>
+        <tbody>
+          <tr><td>無音判定</td><td>1.0 秒（設定値。実機で調整）</td></tr>
+          <tr><td>最小発話時間</td><td>0.3 秒</td></tr>
+          <tr><td>最大発話時間</td><td>60 秒</td></tr>
+          <tr><td>雑音対策</td><td><strong>音量では弾かない。</strong> 自己相関で声の基本周期を見る</td></tr>
+          <tr><td>割り込み</td><td>読み上げ中の発話は<strong>常に新しい発話を優先</strong>し、読み上げを即停止する</td></tr>
+          <tr><td>停止語</td><td>「停止」「キャンセル」「やめて」「中断」は Claude Code へ送らず自前で処理する</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="note">
+        <p><strong>実機で詰める性質の値をアプリに焼き込まない。</strong> 外出先ではアプリを入れ直す手段が限られるため、焼き込むと外にいる間ずっと直せない。Bridge から配信する。</p>
+      </div>
+
+      <h3>4.2 読み上げ</h3>
+      <p><strong>声は先頭だけ、画面には全文。</strong></p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>画面</th><th>声</th></tr></thead>
+        <tbody>
+          <tr><td>変更したファイル一覧・テスト結果の全文</td><td>「復習画面のエラー処理を直しました。テストは42件すべて通っています」</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul>
+        <li>コード・ファイルパス・ログの全文読み上げは禁止</li>
+        <li><strong>つなぎ言葉・相槌を入れない。</strong>「確認します」「見てみますね」は廃止し、結論から話す</li>
+        <li>進捗は<strong>必ず対象を言う。</strong>「作業中です」のような対象不明の定型文は禁止</li>
+        <li>作業報告は<strong>中身</strong>を言う。「ファイルを作成しました」のような操作名の羅列にしない</li>
+        <li>返答は原則 <strong>1〜2文（60字程度）</strong></li>
+      </ul>
+      <p>読み上げ文の生成は<strong>必ず Bridge 側</strong>で行う。iOS アプリは渡された文字列を喋るだけの薄い層に保つ。</p>
+
+      <h3>4.3 Claude Code 連携</h3>
+      <p><strong>Claude Agent SDK を使わない。Claude Code CLI のみを使う。</strong></p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>項目</th><th>要件</th></tr></thead>
+        <tbody>
+          <tr><td>出力形式</td><td>ストリーム JSON ＋ 詳細出力（進捗イベントを取るため）</td></tr>
+          <tr><td>プロセス</td><td>常駐させ、ターンごとに起動し直さない</td></tr>
+          <tr><td>中断</td><td>中断要求を送り、猶予を過ぎたらプロセスを落とす</td></tr>
+          <tr><td>モデル</td><td>既定 Sonnet。<strong>同じ発話で Opus 38.5秒 / Sonnet 15.9秒</strong>の実測差がある</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="note">
+        <p><strong>PC の画面・キーボード・マウスをエミュレートしない。</strong> UI 自動操作・キー送出・画面キャプチャによる操作は一切実装しない。</p>
+      </div>
+
+      <h3>4.4 危険操作の承認</h3>
+      <p><code>git push</code> / <code>rm</code> / デプロイ / 本番 DB 変更などは、<strong>音声確認なしに実行しない。</strong></p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>層</th><th>いつ</th><th>何を見るか</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>発話を送る前</td><td>利用者の発話そのものに危険な意図がないか</td></tr>
+          <tr><td>2</td><td>実行の許可リスト</td><td>そもそも許していない操作か</td></tr>
+          <tr><td>3</td><td>エージェントがツールを使う直前</td><td>実際に走ろうとしているコマンド</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>承認は<strong>声だけで返せる</strong>こと。画面のボタンを押させるとハンズフリーが崩れる。</p>
+
+      <h3>4.5 記憶（Obsidian 連携）</h3>
+      <blockquote>
+        <p><strong>「昨日の続きを、今日すぐ再開する」ことがこの製品の核。</strong></p>
+      </blockquote>
+      <p>記録を4層に分け、問いごとに置き場所を決める。</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>問い</th><th>置き場所</th><th>更新の仕方</th></tr></thead>
+        <tbody>
+          <tr><td><strong>何をやった？</strong></td><td><code>log.md</code></td><td><strong>コミットから自動。人間は編集しない</strong></td></tr>
+          <tr><td><strong>今どうなってる？</strong></td><td><code>status.md</code></td><td>手動／AI 補助。<strong>常に最新の1箇所だけ</strong></td></tr>
+          <tr><td><strong>なぜこうした？</strong></td><td><code>decisions/</code></td><td>変更時に明示的に記録</td></tr>
+          <tr><td><strong>どう作業する？</strong></td><td>Claude Code のメモリ</td><td>Claude Code</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <blockquote><p>Claude Code のメモリ＝<strong>HOW</strong> ／ Obsidian＝<strong>WHAT・WHY</strong></p></blockquote>
+
+      <h4>書き込みの制約</h4>
+      <ul>
+        <li><strong>Obsidian へ書き込むのは Bridge だけ。</strong> Claude Code は中身を作るが、ファイルには触らない</li>
+        <li><strong>追記のみ。<code>log.md</code> のみ。</strong> 上書き・削除はしない</li>
+        <li>この縛りが効くのは、<strong>書く場所が1箇所に集約されている</strong>から</li>
+      </ul>
+
+      <h4>一区切り＝Git コミット</h4>
+      <ul>
+        <li>コミットメッセージは既に「何をなぜ変えたか」を書く決まりなので、<strong>そのまま記録に使える</strong></li>
+        <li><strong>キーボード側のコミットも同じように残る</strong>ので、どちらで作業していても続きが分かる</li>
+        <li>機械的なコミット（<code>wip</code> / <code>Revert</code>）は載せない</li>
+        <li>git が使えなくても落ちない。<strong>記録が残らないだけで、会話には関係しない</strong></li>
+      </ul>
+
+      <h4>「続きをやって」</h4>
+      <p>Bridge が4つを集めて Claude Code へ渡し、<strong>そのまま作業に入らせる</strong>。</p>
+      <pre class="flow">① status.md    現在の状態・残タスク
+② log.md       直近の作業
+③ decisions/   重要な設計判断（見出しだけ。中身は必要なら読ませる）
+④ status.md    注意事項</pre>
+      <p>決定事項の全文を渡すと文脈が埋まり、肝心の作業に使える余地が減るため見出しに留める。</p>
+      <p><strong>「続きをやって」は作業の指示、「状況は？」は問い合わせ</strong>として分ける。後者は Claude Code を通さず即答する（往復を作らない）。</p>
+
+      <h3>4.6 相談役モード</h3>
+      <p>開発の作業とは別に、相談のためのモードを持つ。世間話・技術相談・要件定義の壁打ち。</p>
+      <ul>
+        <li><strong>相手は開発モードと同じユナ。</strong> 人格を共有し、別人格を立てない</li>
+        <li><strong>調べる自由は制限しない。</strong> 既存コードも Web も読める</li>
+        <li><strong>書き込みは一切させない。</strong> 書き込み系ツールを許可せず、<strong>シェルも許可しない</strong>（前方一致の許可リストではリダイレクトを塞げないため）</li>
+        <li>排他モードの対象外。書き込まないのでキーボード側とぶつからない</li>
+      </ul>
+
+      <h3>4.7 排他モード</h3>
+      <p>同じリポジトリを、音声側とキーボード側の2つのセッションが触りうる。<strong>同時には片方しか書き込めない。</strong> 約束ではなく、実際に止める仕組みで担保する。</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>経路</th><th>番の取り方</th></tr></thead>
+        <tbody>
+          <tr><td>キーボード側</td><td><strong>入力した時点で自動的に番を取る</strong></td></tr>
+          <tr><td>音声側</td><td><strong>アプリのボタンを押したときだけ</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul>
+        <li>読み取り・調査は常に通る（相手の作業を見守れる）</li>
+        <li>切り替えはどちら側から行っても両方に伝わる。アプリはキーボード側の番になるとマイクを閉じる</li>
+      </ul>
+
+      <h3>4.8 接続と配布</h3>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>場面</th><th>経路</th></tr></thead>
+        <tbody>
+          <tr><td>同一ネットワーク</td><td>LAN 内の WebSocket</td></tr>
+          <tr><td>外出先</td><td><strong>Tailscale のみ</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="note">
+        <p><strong>Bridge をインターネットへ公開しない。</strong> ポート開放・UPnP・DDNS・トンネルは禁止。接続元制限とトークン認証は外さない。</p>
+      </div>
+      <p>アプリの再配布は Ad Hoc で行う（TestFlight は審査待ちが長く採らない）。<strong>入れ替わったかは見た目で分からないため、版で確認する。</strong></p>
+
+      <h3>4.9 キャラクター表示</h3>
+      <p>ユナを画面に浮かべ、状態に合わせて表情を出し分ける。</p>
+      <ul>
+        <li>指で動かせて、位置を覚える</li>
+        <li>状態の説明は<strong>吹き出し</strong>で見せる。<strong>声には出さない</strong>（言い回しは絵と文字、声は結論から）</li>
+        <li>表示を消せる。戻す入口は設定画面</li>
+      </ul>
+    </section>
+
+    <section id="s5">
+      <h2><span class="num">SECTION 5</span>業務ルール</h2>
+
+      <h3>5.1 レイテンシは機能である</h3>
+      <p>発話終了から読み上げ開始までの体感が切れると、連続対話が破綻する。即答できるものは Claude Code を通さない。</p>
+
+      <h3>5.2 失敗を握り潰さない</h3>
+      <ul>
+        <li>直せる見込みが無いのに「直しました」と言わない</li>
+        <li>失敗・拒否・未達は<strong>必ず表に出す</strong></li>
+        <li>推測で原因を断定しない。確かめてから言う</li>
+      </ul>
+
+      <h3>5.3 声に出す文言は下読みで確かめる</h3>
+      <p>仕様どおりかを見る単体テストでは、<strong>読み上げの自然さは見えない。</strong> 実際のデータを通した下読みを常設し、文言を変えたら必ず目で見る。</p>
+      <p>実例 — 「§29」が「29」としか読まれない／日付が数字の羅列になる／1件が長すぎる。<strong>いずれも単体テストは全て通っていた。</strong></p>
+
+      <h3>5.4 回復手段が壊れた対象に依存していないか見る</h3>
+      <ul>
+        <li>声でマイク感度を下げられるようにしたところ、<strong>締めすぎると「戻して」も届かなくなった</strong></li>
+        <li>書き込みを止める門番が、<strong>門番自身を直すコマンドまで止めて詰んだ</strong></li>
+      </ul>
+      <p><strong>禁止する仕組みには必ず逃げ道を残す。</strong></p>
+    </section>
+
+    <section id="s6">
+      <h2><span class="num">SECTION 6</span>非機能要件</h2>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>分類</th><th>要件</th></tr></thead>
+        <tbody>
+          <tr><td>応答性</td><td>即答できない処理では、先に対象を名指しした進捗を返す</td></tr>
+          <tr><td>音声データ</td><td><strong>録音バイナリを保存しない。</strong> 残すのは文字起こし結果のみ</td></tr>
+          <tr><td>認証情報</td><td>接続トークンはリポジトリ外に置く。コード・設定・ログ・コメントに書かない</td></tr>
+          <tr><td>ネットワーク</td><td>外部公開しない。LAN 外は Tailscale のみ</td></tr>
+          <tr><td>ログ</td><td>日時 / セッション / プロジェクト / 発話 / 応答 / 状態 / エラー / 処理時間</td></tr>
+          <tr><td>画面</td><td><strong>画面を見なくても利用可能な UX を優先する。</strong> 運転中の利用は前提としない</td></tr>
+          <tr><td>テスト</td><td>Bridge 側は単体テストで担保（現在 420 件）</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="s7">
+      <h2><span class="num">SECTION 7</span>制約条件</h2>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>制約</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>iOS アプリのビルドには Mac が必要（Windows から SSH で実行する）</td></tr>
+          <tr><td>2</td><td>署名は年1回の更新が必要。更新はオーナーが Mac の画面で行う（SSH では代われない）</td></tr>
+          <tr><td>3</td><td>Claude Code はツール実行中に中断を受け取れない。猶予を置いてから落とす</td></tr>
+          <tr><td>4</td><td>外出先では実機のデバッグ経路が閉じるため、再インストールは Ad Hoc 配布による</td></tr>
+          <tr><td>5</td><td>実行中の対話セッションへ外から入力する手段が CLI に無いため、会話履歴は統合できない</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="s8">
+      <h2><span class="num">SECTION 8</span>競合と差別化</h2>
+      <p>App Store に近い発想の先行アプリが存在する。中核の発想はほぼ同じで、<strong>導入の手軽さでは先行アプリが上</strong>。</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>軸</th><th>方針</th></tr></thead>
+        <tbody>
+          <tr><td><strong>記憶</strong></td><td>プロジェクトを跨いで覚えている。「続きをやって」で本当に続きから入る</td></tr>
+          <tr><td><strong>人格</strong></td><td>ユナという単一の窓口。絵と吹き出しで見せ、声は結論だけ</td></tr>
+          <tr><td><strong>日本語</strong></td><td>読み上げの自然さ・専門用語の読み・言い回しを日本語前提で作る</td></tr>
+          <tr><td>導入の手軽さ</td><td><strong>差別化ではなく参加条件</strong>として詰める（未着手）</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="s9">
+      <h2><span class="num">SECTION 9</span>未確定事項</h2>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>項目</th><th>状態</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>端末内音声認識</td><td>失敗するため退避中。使えるようになったら戻す</td></tr>
+          <tr><td>2</td><td>車内など騒がしい環境の音声検知値</td><td>未確定（室内のみ検証済み）</td></tr>
+          <tr><td>3</td><td>長文要約の軽量モデルへの切り替え</td><td>未実装</td></tr>
+          <tr><td>4</td><td>受け入れテストの自動化</td><td>未着手</td></tr>
+          <tr><td>5</td><td>複数プロジェクトの並行開発</td><td>未実装（有料機能の中核）</td></tr>
+          <tr><td>6</td><td>話者分離（ユナ＋レン）／マルチ AI</td><td>将来フェーズ</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="s10">
+      <h2><span class="num">SECTION 10</span>将来フェーズ</h2>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Phase</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>2</td><td>複数プロジェクトの並行開発（有料機能）</td></tr>
+          <tr><td>3</td><td>他 AI 対応。AI ごとの実装は本体に直接組み込まない</td></tr>
+          <tr><td>4</td><td>AI オーケストレーション（実装 / レビュー / 修正の分担）</td></tr>
+          <tr><td>5</td><td>話者分離。<strong>露出を絞ることが設計の要</strong>で、全員が喋るとうるさくなる</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    UNIA 要件定義書 v2.0 ／ 2026-08-22 ／ Phase 1 の原典は別途 <code>要件定義.md</code> に保持
+  </div>
+</footer>
+
+</body>
+</html>
