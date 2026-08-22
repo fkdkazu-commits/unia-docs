@@ -161,21 +161,60 @@
     border-top: 1px solid var(--border); padding: 28px 0 48px;
     color: var(--muted); font-size: 13px;
   }
+
+  /* ---- ユナ ---- */
+  .hero-inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .hero-text { min-width: 0; }
+  .hero-figure {
+    flex: 0 0 auto; width: 190px; margin-bottom: -56px;
+    filter: drop-shadow(0 12px 28px rgba(0,0,0,.28));
+  }
+  .hero-figure img { display: block; width: 100%; height: auto; }
+  @media (max-width: 720px) { .hero-figure { display: none; } }
+
+  /* 見出しに寄り添うユナ */
+  .with-mate { display: flex; align-items: flex-start; gap: 18px; }
+  .with-mate > div { min-width: 0; flex: 1; }
+  .mate { flex: 0 0 auto; width: 96px; }
+  .mate img { display: block; width: 100%; height: auto; }
+  .mate figcaption {
+    font-size: 11.5px; color: var(--muted); text-align: center;
+    margin-top: 2px; line-height: 1.4;
+  }
+  @media (max-width: 620px) { .mate { display: none; } }
+
+  /* 表情の一覧 */
+  .faces {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 14px; margin: 0 0 20px; padding: 0; list-style: none;
+  }
+  .faces li {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 10px 14px; text-align: center; box-shadow: var(--shadow); margin: 0;
+  }
+  .faces img { width: 100%; max-width: 92px; height: auto; display: block; margin: 0 auto 6px; }
+  .faces .who { font-size: 13px; font-weight: 700; display: block; }
+  .faces .when { font-size: 11.5px; color: var(--muted); line-height: 1.5; display: block; margin-top: 2px; }
 </style>
 </head>
 <body>
 
 <header class="hero">
-  <div class="wrap">
-    <span class="badge">要件定義書 v2.0 ／ 2026-08-22</span>
-    <h1>UNIA</h1>
-    <p class="reading">読み: ユニア（Unity + AI）</p>
-    <p class="tagline">話すだけで、AI 開発チームを動かす。</p>
-    <dl>
-      <div><dt>対象</dt><dd>iPhone ＋ Windows Bridge ＋ Mac</dd></div>
-      <div><dt>状態</dt><dd>Phase 1 完了</dd></div>
-      <div><dt>初期 AI</dt><dd>Claude Code</dd></div>
-    </dl>
+  <div class="wrap hero-inner">
+    <div class="hero-text">
+      <span class="badge">要件定義書 v2.0 ／ 2026-08-22</span>
+      <h1>UNIA</h1>
+      <p class="reading">読み: ユニア（Unity + AI）</p>
+      <p class="tagline">話すだけで、AI 開発チームを動かす。</p>
+      <dl>
+        <div><dt>対象</dt><dd>iPhone ＋ Windows Bridge ＋ Mac</dd></div>
+        <div><dt>状態</dt><dd>Phase 1 完了</dd></div>
+        <div><dt>初期 AI</dt><dd>Claude Code</dd></div>
+      </dl>
+    </div>
+    <div class="hero-figure">
+      <img src="assets/yuna-idle.png" alt="AI ユナ。UNIA の窓口となるキャラクター" width="380" height="440">
+    </div>
   </div>
 </header>
 
@@ -208,8 +247,16 @@
       <pre class="flow">話す → AI が理解 → PC 上の Claude Code が開発 → 結果を音声で聞く → また話す</pre>
 
       <h3>位置づけ</h3>
-      <p>「音声でコードを書くアプリ」ではない。<strong>AI 開発チームを持つアプリ</strong>。</p>
-      <p>普通の AI アプリが「あなた ↔ AI」であるのに対し、UNIA は「あなた ↔ AI チーム」。窓口は <strong>ユナ</strong>ひとりに絞り、AI 同士のやり取りは裏で処理して結果だけを伝える。</p>
+      <div class="with-mate">
+        <div>
+          <p>「音声でコードを書くアプリ」ではない。<strong>AI 開発チームを持つアプリ</strong>。</p>
+          <p>普通の AI アプリが「あなた ↔ AI」であるのに対し、UNIA は「あなた ↔ AI チーム」。窓口は <strong>ユナ</strong>ひとりに絞り、AI 同士のやり取りは裏で処理して結果だけを伝える。</p>
+        </div>
+        <figure class="mate">
+          <img src="assets/yuna-speak.png" alt="話しているユナ" width="92" height="106">
+          <figcaption>窓口はユナひとり</figcaption>
+        </figure>
+      </div>
       <div class="note">
         <p>読みを間違えると音声で一発では伝わらないため、<strong>読み上げでは必ず「ユニア」</strong>と発音する。</p>
       </div>
@@ -265,8 +312,16 @@
         <p><strong>iPhone を PC の横に置き、画面もキーボードも触らず、音声だけで Claude Code と連続して会話しながら実際の開発を進められること。</strong></p>
       </blockquote>
       <p>「音声入力ができる」ことは成功条件ではない。</p>
-      <div class="note">
-        <p><strong>2026-08-21、合格。</strong> 画面・キーボードに触れず、音声だけで「危険操作の判定に穴がないか調べて」→ <strong>実在する欠陥の発見</strong> → 修正 → 回帰テスト追加 → 承認 → push まで到達した。<strong>Phase 1 完了。</strong></p>
+      <div class="with-mate">
+        <div>
+          <div class="note">
+            <p><strong>2026-08-21、合格。</strong> 画面・キーボードに触れず、音声だけで「危険操作の判定に穴がないか調べて」→ <strong>実在する欠陥の発見</strong> → 修正 → 回帰テスト追加 → 承認 → push まで到達した。<strong>Phase 1 完了。</strong></p>
+          </div>
+        </div>
+        <figure class="mate">
+          <img src="assets/yuna-happy.png" alt="喜んでいるユナ" width="92" height="106">
+          <figcaption>Phase 1 合格</figcaption>
+        </figure>
       </div>
       <p>この条件は製品版でも<strong>最上位の判断基準</strong>として残す。実装・設計で迷ったら「これは画面を見ずに連続対話できることに寄与するか」を先に問う。</p>
     </section>
@@ -346,10 +401,18 @@
       <p>承認は<strong>声だけで返せる</strong>こと。画面のボタンを押させるとハンズフリーが崩れる。</p>
 
       <h3>4.5 記憶（Obsidian 連携）</h3>
-      <blockquote>
-        <p><strong>「昨日の続きを、今日すぐ再開する」ことがこの製品の核。</strong></p>
-      </blockquote>
-      <p>記録を4層に分け、問いごとに置き場所を決める。</p>
+      <div class="with-mate">
+        <div>
+          <blockquote>
+            <p><strong>「昨日の続きを、今日すぐ再開する」ことがこの製品の核。</strong></p>
+          </blockquote>
+          <p>記録を4層に分け、問いごとに置き場所を決める。</p>
+        </div>
+        <figure class="mate">
+          <img src="assets/yuna-think.png" alt="考えているユナ" width="92" height="106">
+          <figcaption>昨日までを覚えている</figcaption>
+        </figure>
+      </div>
       <div class="table-scroll">
       <table>
         <thead><tr><th>問い</th><th>置き場所</th><th>更新の仕方</th></tr></thead>
@@ -428,12 +491,37 @@
       <p>アプリの再配布は Ad Hoc で行う（TestFlight は審査待ちが長く採らない）。<strong>入れ替わったかは見た目で分からないため、版で確認する。</strong></p>
 
       <h3>4.9 キャラクター表示</h3>
-      <p>ユナを画面に浮かべ、状態に合わせて表情を出し分ける。</p>
+      <p>ユナを画面に浮かべ、<strong>いまの状態を声だけでなく目でも分かるようにする</strong>。立ち絵ではなくミニキャラを使う（会話ログを圧迫しないため）。</p>
+
+      <ul class="faces">
+        <li><img src="assets/yuna-idle.png" alt="待っているユナ" width="92" height="106">
+          <span class="who">待っている</span><span class="when">待機・聞き取り中</span></li>
+        <li><img src="assets/yuna-think.png" alt="考えているユナ" width="92" height="106">
+          <span class="who">考えている</span><span class="when">文字起こし・送信中</span></li>
+        <li><img src="assets/yuna-work.png" alt="作業しているユナ" width="92" height="106">
+          <span class="who">作業している</span><span class="when">開発の実行中</span></li>
+        <li><img src="assets/yuna-speak.png" alt="話しているユナ" width="92" height="106">
+          <span class="who">話している</span><span class="when">読み上げ中</span></li>
+        <li><img src="assets/yuna-surprised.png" alt="確認を求めているユナ" width="92" height="106">
+          <span class="who">確認を求める</span><span class="when">危険操作の承認待ち</span></li>
+        <li><img src="assets/yuna-bow.png" alt="謝っているユナ" width="92" height="106">
+          <span class="who">謝っている</span><span class="when">失敗したとき</span></li>
+        <li><img src="assets/yuna-happy.png" alt="喜んでいるユナ" width="92" height="106">
+          <span class="who">喜んでいる</span><span class="when">うまくいったとき</span></li>
+      </ul>
+
+      <div class="note">
+        <p><strong>承認待ちと失敗を最優先で見分ける。</strong> どちらも「いま止まっていて、あなたの返事を待っている」場面で、取り違えると気づけない。</p>
+      </div>
+
       <ul>
         <li>指で動かせて、位置を覚える</li>
         <li>状態の説明は<strong>吹き出し</strong>で見せる。<strong>声には出さない</strong>（言い回しは絵と文字、声は結論から）</li>
         <li>表示を消せる。戻す入口は設定画面</li>
       </ul>
+      <div class="note">
+        <p><strong>これは補助であって、これが無いと分からない情報をここにだけ置いてはならない。</strong> 画面を見なくても使えること（§6）は変わらない。読み上げ用の説明文も各表情に持たせる。</p>
+      </div>
     </section>
 
     <section id="s5">
@@ -443,11 +531,19 @@
       <p>発話終了から読み上げ開始までの体感が切れると、連続対話が破綻する。即答できるものは Claude Code を通さない。</p>
 
       <h3>5.2 失敗を握り潰さない</h3>
-      <ul>
-        <li>直せる見込みが無いのに「直しました」と言わない</li>
-        <li>失敗・拒否・未達は<strong>必ず表に出す</strong></li>
-        <li>推測で原因を断定しない。確かめてから言う</li>
-      </ul>
+      <div class="with-mate">
+        <div>
+          <ul>
+            <li>直せる見込みが無いのに「直しました」と言わない</li>
+            <li>失敗・拒否・未達は<strong>必ず表に出す</strong></li>
+            <li>推測で原因を断定しない。確かめてから言う</li>
+          </ul>
+        </div>
+        <figure class="mate">
+          <img src="assets/yuna-bow.png" alt="謝っているユナ" width="92" height="106">
+          <figcaption>失敗は表に出す</figcaption>
+        </figure>
+      </div>
 
       <h3>5.3 声に出す文言は下読みで確かめる</h3>
       <p>仕様どおりかを見る単体テストでは、<strong>読み上げの自然さは見えない。</strong> 実際のデータを通した下読みを常設し、文言を変えたら必ず目で見る。</p>
